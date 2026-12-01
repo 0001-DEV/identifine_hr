@@ -12,11 +12,13 @@ Please let me know a convenient time.`;
 
 export function ConsultationScreen({
   companyInfo,
+  onUpdateEmail,
+  onConsultationSubmitted,
   results,
   onBack,
   onStartOver,
 }) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(companyInfo.email || '');
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -28,6 +30,7 @@ export function ConsultationScreen({
       '--- Assessment Details ---',
       `Participant: ${companyInfo.participantName || 'N/A'}`,
       `Company: ${companyInfo.companyName || 'N/A'}`,
+      `Phone: ${companyInfo.phone || 'N/A'}`,
       `Role: ${companyInfo.role || 'N/A'}`,
       `Industry: ${companyInfo.industry || 'N/A'}`,
       `Employees: ${companyInfo.employeeRange || 'N/A'}`,
@@ -60,10 +63,16 @@ export function ConsultationScreen({
     }
 
     setError('');
+    if (onUpdateEmail) {
+      onUpdateEmail(trimmed);
+    }
+    if (onConsultationSubmitted) {
+      onConsultationSubmitted(trimmed, message.trim());
+    }
+
     const whatsappUrl = buildWhatsAppUrl(trimmed, message);
     setSubmitted(true);
 
-    // Open WhatsApp directly to +234 903 000 1851 with pre-filled consultation request
     const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     if (!opened) {
       window.location.href = whatsappUrl;

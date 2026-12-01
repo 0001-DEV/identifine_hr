@@ -10,31 +10,34 @@ import { QuestionScreen } from './components/QuestionScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { ConsultationScreen } from './components/ConsultationScreen';
 import { QrDownloadScreen } from './components/QrDownloadScreen';
+import { AdminDashboard } from './components/AdminDashboard';
 
 const INITIAL_COMPANY_INFO = {
   participantName: '',
   companyName: '',
+  email: '',
+  phone: '',
   industry: '',
   employeeRange: '',
   role: '',
 };
 
 function getInitialScreen() {
-  if (
-    typeof window !== 'undefined' &&
-    window.location.pathname.replace(/\/+$/, '') === '/qr'
-  ) {
-    return 'qr';
+  if (typeof window !== 'undefined') {
+    const cleanPath = window.location.pathname.replace(/\/+$/, '');
+    if (cleanPath === '/qr') return 'qr';
+    if (cleanPath === '/admin') return 'admin';
   }
   return 'splash';
 }
 
 export default function App() {
-  // Screens: 'splash' | 'company' | 'question' | 'results' | 'consultation' | 'qr'
+  // Screens: 'splash' | 'company' | 'question' | 'results' | 'consultation' | 'qr' | 'admin'
   const [screen, setScreen] = useState(getInitialScreen);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [companyInfo, setCompanyInfo] = useState(INITIAL_COMPANY_INFO);
   const [answers, setAnswers] = useState({});
+  const [submissionId, setSubmissionId] = useState(null);
 
   const results = useMemo(
     () => calculateAssessmentResults(answers),
@@ -45,6 +48,48 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [screen, questionIndex]);
+
+  // Silently persist completed assessment to backend database for Admin Dashboard
+  const saveSubmissionToBackend = async (finalAnswers) => {
+    if (submissionId) return; // Avoid duplicate rows if user goes back from Results and clicks Next again
+    try {
+      const computed = calculateAssessmentResults(finalAnswers);
+      const res = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          companyInfo,
+          answers: finalAnswers,
+          results: computed,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.id) {
+          setSubmissionId(data.id);
+        }
+      }
+    } catch {
+      // Never block user flow if offline or DB not yet configured
+    }
+  };
+
+  const handleConsultationSubmitted = async (email, message) => {
+    if (!submissionId) return;
+    try {
+      await fetch('/api/submissions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: submissionId,
+          email,
+          message,
+        }),
+      });
+    } catch {
+      // Non-blocking
+    }
+  };
 
   const handleSelectOption = (questionId, optionKey) => {
     setAnswers((prev) => ({
@@ -57,6 +102,7 @@ export default function App() {
     if (questionIndex < QUESTIONS.length - 1) {
       setQuestionIndex((idx) => idx + 1);
     } else {
+      saveSubmissionToBackend(answers);
       setScreen('results');
     }
   };
@@ -73,22 +119,40 @@ export default function App() {
     setAnswers({});
     setQuestionIndex(0);
     setCompanyInfo(INITIAL_COMPANY_INFO);
+    setSubmissionId(null);
     setScreen('company');
   };
 
-  const isDarkScreen = screen === 'splash';
+  const isDarkScreen = screen === 'splash' || screen === 'admin';
 
   // Sync mobile browser status bar (theme-color) & iOS rubber-band overscroll background
   useEffect(() => {
-    const mobileBg = isDarkScreen ? '#000000' : '#FFFFFF';
-    const overscrollBg = isDarkScreen ? '#000000' : '#FFF9E6';
+    const mobileBg =
+      screen === 'splash' || screen === 'admin' ? '#000000' : '#FFFFFF';
+    const overscrollBg = screen === 'splash' ? '#000000' : '#FFF9E6';
     document.body.style.backgroundColor = overscrollBg;
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
       themeMeta.setAttribute('content', mobileBg);
     }
-  }, [isDarkScreen]);
+  }, [screen]);
+
+  // Full-width responsive layout for Admin Dashboard
+  if (screen === 'admin') {
+    return (
+      <AdminDashboard
+        onOpenQr={() => {
+          window.history.replaceState({}, '', '/qr');
+          setScreen('qr');
+        }}
+        onGoHome={() => {
+          window.history.replaceState({}, '', '/');
+          setScreen('splash');
+        }}
+      />
+    );
+  }
 
   return (
     <div
@@ -145,6 +209,10 @@ export default function App() {
         {screen === 'consultation' && (
           <ConsultationScreen
             companyInfo={companyInfo}
+            onUpdateEmail={(updatedEmail) =>
+              setCompanyInfo((prev) => ({ ...prev, email: updatedEmail }))
+            }
+            onConsultationSubmitted={handleConsultationSubmitted}
             results={results}
             onBack={() => setScreen('results')}
             onStartOver={handleRetake}
