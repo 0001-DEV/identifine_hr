@@ -2,64 +2,13 @@ import { ChevronLeft } from 'lucide-react';
 
 export function IdentifineLogo({ className = '' }) {
   return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      {/* Stylized gold stacked-bar "i" mark matching Screen 1 */}
-      <svg
-        width="26"
-        height="34"
-        viewBox="0 0 26 34"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient
-            id="identifineGold"
-            x1="2"
-            y1="2"
-            x2="24"
-            y2="32"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#FFE169" />
-            <stop offset="50%" stopColor="#E9B824" />
-            <stop offset="100%" stopColor="#B8870B" />
-          </linearGradient>
-        </defs>
-        {/* Tilted top dot */}
-        <ellipse
-          cx="14.2"
-          cy="6.5"
-          rx="6.2"
-          ry="4.3"
-          transform="rotate(-18 14.2 6.5)"
-          fill="url(#identifineGold)"
-        />
-        {/* 5 curved stacked bars forming the stem */}
-        <path
-          d="M5 15.2C9.5 13.8 16.5 13.8 21 15.2C21.5 15.35 21.8 15.8 21.6 16.3C21.4 16.8 20.9 17.05 20.4 16.9C16.2 15.7 9.8 15.7 5.6 16.9C5.1 17.05 4.6 16.8 4.4 16.3C4.2 15.8 4.5 15.35 5 15.2Z"
-          fill="url(#identifineGold)"
-        />
-        <path
-          d="M4.6 19.3C9.4 17.9 16.6 17.9 21.4 19.3C21.9 19.45 22.2 19.9 22 20.4C21.8 20.9 21.3 21.15 20.8 21C16.3 19.8 9.7 19.8 5.2 21C4.7 21.15 4.2 20.9 4 20.4C3.8 19.9 4.1 19.45 4.6 19.3Z"
-          fill="url(#identifineGold)"
-        />
-        <path
-          d="M4.4 23.4C9.3 22 16.7 22 21.6 23.4C22.1 23.55 22.4 24 22.2 24.5C22 25 21.5 25.25 21 25.1C16.4 23.9 9.6 23.9 5 25.1C4.5 25.25 4 25 3.8 24.5C3.6 24 3.9 23.55 4.4 23.4Z"
-          fill="url(#identifineGold)"
-        />
-        <path
-          d="M4.6 27.5C9.4 26.1 16.6 26.1 21.4 27.5C21.9 27.65 22.2 28.1 22 28.6C21.8 29.1 21.3 29.35 20.8 29.2C16.3 28 9.7 28 5.2 29.2C4.7 29.35 4.2 29.1 4 28.6C3.8 28.1 4.1 27.65 4.6 27.5Z"
-          fill="url(#identifineGold)"
-        />
-        <path
-          d="M6.2 31.3C10.1 30.2 15.9 30.2 19.8 31.3C20.3 31.45 20.5 31.9 20.3 32.35C20.1 32.8 19.6 33 19.1 32.85C15.6 31.9 10.4 31.9 6.9 32.85C6.4 33 5.9 32.8 5.7 32.35C5.5 31.9 5.7 31.45 6.2 31.3Z"
-          fill="url(#identifineGold)"
-        />
-      </svg>
-      <span className="text-white text-[26px] font-semibold tracking-[-0.025em] leading-none">
-        identifine
-      </span>
+    <div className={`inline-flex items-center select-none ${className}`}>
+      <img
+        src="/identifine-logo-white.png"
+        alt="Identifine"
+        className="h-[30px] sm:h-[34px] w-auto object-contain"
+        decoding="async"
+      />
     </div>
   );
 }

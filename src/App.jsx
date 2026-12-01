@@ -9,6 +9,7 @@ import { CompanyInfoScreen } from './components/CompanyInfoScreen';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { ConsultationScreen } from './components/ConsultationScreen';
+import { QrDownloadScreen } from './components/QrDownloadScreen';
 
 const INITIAL_COMPANY_INFO = {
   participantName: '',
@@ -18,9 +19,19 @@ const INITIAL_COMPANY_INFO = {
   role: '',
 };
 
+function getInitialScreen() {
+  if (
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/qr'
+  ) {
+    return 'qr';
+  }
+  return 'splash';
+}
+
 export default function App() {
-  // Screens: 'splash' | 'company' | 'question' | 'results' | 'consultation'
-  const [screen, setScreen] = useState('splash');
+  // Screens: 'splash' | 'company' | 'question' | 'results' | 'consultation' | 'qr'
+  const [screen, setScreen] = useState(getInitialScreen);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [companyInfo, setCompanyInfo] = useState(INITIAL_COMPANY_INFO);
   const [answers, setAnswers] = useState({});
@@ -137,6 +148,15 @@ export default function App() {
             results={results}
             onBack={() => setScreen('results')}
             onStartOver={handleRetake}
+          />
+        )}
+
+        {screen === 'qr' && (
+          <QrDownloadScreen
+            onGoHome={() => {
+              window.history.replaceState({}, '', '/');
+              setScreen('splash');
+            }}
           />
         )}
       </main>

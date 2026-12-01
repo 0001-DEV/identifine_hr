@@ -5,5 +5,11 @@
       "destination": "/",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/qr",
+      "destination": "/index.html"
+    }
   ]
 }
