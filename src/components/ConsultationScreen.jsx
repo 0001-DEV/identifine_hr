@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { CheckCircle2, Mail } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Phone } from 'lucide-react';
 import { TopHeader } from './BrandAssets';
+
+const WHATSAPP_NUMBER = '2349030001851';
+const DISPLAY_PHONE = '+234 903 000 1851';
 
 const DEFAULT_MESSAGE = `Hello Identifine Team,
 
@@ -17,6 +20,26 @@ export function ConsultationScreen({
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const buildWhatsAppUrl = (userEmail, userMessage) => {
+    const fullText = [
+      userMessage.trim(),
+      '',
+      '--- Assessment Details ---',
+      `Participant: ${companyInfo.participantName || 'N/A'}`,
+      `Company: ${companyInfo.companyName || 'N/A'}`,
+      `Role: ${companyInfo.role || 'N/A'}`,
+      `Industry: ${companyInfo.industry || 'N/A'}`,
+      `Employees: ${companyInfo.employeeRange || 'N/A'}`,
+      `Score: ${results.scorePercent}% (${results.maturityLevel.label})`,
+      `Biggest Opportunity: ${results.biggestOpportunity.opportunityTitle}`,
+      `Email: ${userEmail}`,
+    ].join('\n');
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      fullText
+    )}`;
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -37,21 +60,17 @@ export function ConsultationScreen({
     }
 
     setError('');
+    const whatsappUrl = buildWhatsAppUrl(trimmed, message);
     setSubmitted(true);
+
+    // Open WhatsApp directly to +234 903 000 1851 with pre-filled consultation request
+    const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = whatsappUrl;
+    }
   };
 
-  const mailtoSubject = encodeURIComponent(
-    `Identity Consultation Request — ${
-      companyInfo.companyName || 'Identifine Assessment'
-    } (${results.scorePercent}%)`
-  );
-  const mailtoBody = encodeURIComponent(
-    `${message}\n\n---\nParticipant: ${companyInfo.participantName || 'N/A'}\nCompany: ${
-      companyInfo.companyName || 'N/A'
-    }\nRole: ${companyInfo.role || 'N/A'}\nScore: ${results.scorePercent}% (${
-      results.maturityLevel.label
-    })\nReply Email: ${email}`
-  );
+  const whatsappHref = buildWhatsAppUrl(email.trim(), message);
 
   return (
     <div className="flex-1 flex flex-col bg-[#FFF9E6] screen-enter">
@@ -65,14 +84,19 @@ export function ConsultationScreen({
             </div>
 
             <h2 className="text-[22px] font-bold text-[#111111] tracking-[-0.015em]">
-              Consultation Request Sent
+              Opening WhatsApp
             </h2>
 
             <p className="mt-3 text-[14px] leading-[1.55] text-[#333333] max-w-[320px]">
-              Thank you{companyInfo.participantName ? `, ${companyInfo.participantName}` : ''}!
-              We&apos;ve recorded your request for{' '}
-              <span className="font-semibold text-[#111111]">{email}</span> and
-              the Identifine team will follow up shortly.
+              Thank you
+              {companyInfo.participantName
+                ? `, ${companyInfo.participantName}`
+                : ''}
+              ! Your consultation request is ready to send to{' '}
+              <span className="font-semibold text-[#111111]">
+                {DISPLAY_PHONE}
+              </span>
+              .
             </p>
 
             <div className="mt-6 w-full bg-white border-2 border-[#727272] rounded-lg p-4 text-left text-[13px] space-y-1.5 shadow-[3px_4px_0px_#727272]">
@@ -99,11 +123,21 @@ export function ConsultationScreen({
 
             <div className="mt-7 w-full space-y-3">
               <a
-                href={`mailto:hello@identifine.com?subject=${mailtoSubject}&body=${mailtoBody}`}
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tactile-btn tactile-green w-full py-3.5 text-[15px] font-medium flex items-center justify-center gap-2 no-underline"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Send on WhatsApp ({DISPLAY_PHONE})</span>
+              </a>
+
+              <a
+                href={`tel:+${WHATSAPP_NUMBER}`}
                 className="tactile-btn tactile-gold w-full py-3.5 text-[15px] font-medium flex items-center justify-center gap-2 no-underline"
               >
-                <Mail className="w-4 h-4" />
-                <span>Open in email app</span>
+                <Phone className="w-4 h-4" />
+                <span>Call {DISPLAY_PHONE}</span>
               </a>
 
               <button

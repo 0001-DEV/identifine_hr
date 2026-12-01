@@ -10,8 +10,6 @@ import { QuestionScreen } from './components/QuestionScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { ConsultationScreen } from './components/ConsultationScreen';
 
-const LEADERBOARD_STORAGE_KEY = 'identifine_hr_leaderboard_v1';
-
 const INITIAL_COMPANY_INFO = {
   participantName: '',
   companyName: '',
@@ -20,28 +18,12 @@ const INITIAL_COMPANY_INFO = {
   role: '',
 };
 
-function loadLeaderboard() {
-  try {
-    const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
-    if (!raw) return SEED_LEADERBOARD;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return SEED_LEADERBOARD;
-    }
-    return parsed.sort((a, b) => b.points - a.points);
-  } catch {
-    return SEED_LEADERBOARD;
-  }
-}
-
 export default function App() {
   // Screens: 'splash' | 'company' | 'question' | 'results' | 'consultation'
   const [screen, setScreen] = useState('splash');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [companyInfo, setCompanyInfo] = useState(INITIAL_COMPANY_INFO);
   const [answers, setAnswers] = useState({});
-  const [leaderboard, setLeaderboard] = useState(loadLeaderboard);
-  const [latestEntryId, setLatestEntryId] = useState(null);
 
   const results = useMemo(
     () => calculateAssessmentResults(answers),
@@ -52,35 +34,6 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [screen, questionIndex]);
-
-  const recordScoreToLeaderboard = (finalAnswers) => {
-    const computed = calculateAssessmentResults(finalAnswers);
-    const labelCompany = companyInfo.companyName.trim() || 'Your Company';
-    const labelRole = companyInfo.role.trim();
-    const displayPrefix =
-      labelRole.toLowerCase().includes('hr') || !labelRole
-        ? 'HR'
-        : companyInfo.participantName.trim().split(' ')[0] || 'HR';
-
-    const entryId = `user-${Date.now()}`;
-    const newEntry = {
-      id: entryId,
-      name: `${displayPrefix} (${labelCompany})`,
-      points: computed.scorePercent,
-      isSeed: false,
-    };
-
-    setLeaderboard((prev) => {
-      const updated = [...prev, newEntry].sort((a, b) => b.points - a.points);
-      try {
-        localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // Ignore storage errors in private mode
-      }
-      return updated;
-    });
-    setLatestEntryId(entryId);
-  };
 
   const handleSelectOption = (questionId, optionKey) => {
     setAnswers((prev) => ({
@@ -93,7 +46,6 @@ export default function App() {
     if (questionIndex < QUESTIONS.length - 1) {
       setQuestionIndex((idx) => idx + 1);
     } else {
-      recordScoreToLeaderboard(answers);
       setScreen('results');
     }
   };
@@ -144,14 +96,13 @@ export default function App() {
 
         {screen === 'company' && (
           <CompanyInfoScreen
-            leaderboard={leaderboard}
+            leaderboard={SEED_LEADERBOARD}
             companyInfo={companyInfo}
             onChangeCompanyInfo={setCompanyInfo}
             onStartChallenge={() => {
               setQuestionIndex(0);
               setScreen('question');
             }}
-            latestEntryId={latestEntryId}
           />
         )}
 

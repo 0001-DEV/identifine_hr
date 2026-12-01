@@ -1,7 +1,7 @@
 export const SEED_LEADERBOARD = [
-  { id: 'seed-cr8', name: 'HR (CR8)', points: 83, isSeed: true },
-  { id: 'seed-xtreme', name: 'HR (Xtreme cards)', points: 78, isSeed: true },
-  { id: 'seed-appends', name: 'HR (Appends)', points: 75, isSeed: true },
+  { id: 'seed-cr8', name: 'HR (CR8)', points: 95, isSeed: true },
+  { id: 'seed-xtreme', name: 'HR (Xtreme cards)', points: 90, isSeed: true },
+  { id: 'seed-appends', name: 'HR (Appends)', points: 84, isSeed: true },
 ];
 
 export const INDUSTRIES = [

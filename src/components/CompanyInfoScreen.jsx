@@ -8,7 +8,6 @@ export function CompanyInfoScreen({
   companyInfo,
   onChangeCompanyInfo,
   onStartChallenge,
-  latestEntryId,
 }) {
   const [errors, setErrors] = useState({});
 
@@ -50,9 +49,6 @@ export function CompanyInfoScreen({
     onStartChallenge();
   };
 
-  // Display top entries cleanly (top 5 max so the form remains compact like Figma)
-  const visibleLeaderboard = leaderboard.slice(0, 5);
-
   return (
     <div className="flex-1 flex flex-col bg-[#FFF9E6] screen-enter">
       <TopHeader title="Please, tell us about your company" />
@@ -79,23 +75,18 @@ export function CompanyInfoScreen({
 
             {/* Leaderboard Rows */}
             <div className="divide-y divide-transparent mt-1">
-              {visibleLeaderboard.map((entry, idx) => {
-                const isRecent = entry.id === latestEntryId;
-                return (
-                  <div
-                    key={entry.id}
-                    className={`grid grid-cols-[1fr_52px_58px] sm:grid-cols-[1fr_64px_64px] items-center px-2.5 sm:px-3 py-3 sm:py-3.5 text-[14px] sm:text-[15px] text-[#111111] rounded-md transition ${
-                      isRecent ? 'bg-[#F4CB46]/25 font-semibold' : ''
-                    }`}
-                  >
-                    <span className="truncate pr-2">{entry.name}</span>
-                    <span className="text-center tabular-nums">{idx + 1}</span>
-                    <span className="text-right tabular-nums">
-                      {entry.points}%
-                    </span>
-                  </div>
-                );
-              })}
+              {leaderboard.map((entry, idx) => (
+                <div
+                  key={entry.id}
+                  className="grid grid-cols-[1fr_52px_58px] sm:grid-cols-[1fr_64px_64px] items-center px-2.5 sm:px-3 py-3 sm:py-3.5 text-[14px] sm:text-[15px] text-[#111111] rounded-md"
+                >
+                  <span className="truncate pr-2">{entry.name}</span>
+                  <span className="text-center tabular-nums">{idx + 1}</span>
+                  <span className="text-right tabular-nums">
+                    {entry.points}%
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
