@@ -125,7 +125,8 @@ export default async function handler(req, res) {
           .json({ error: 'Participant name and company name are required.' });
       }
 
-      const id = crypto.randomUUID();
+      const existingId = cleanStr(body.id, 80);
+      const id = existingId || crypto.randomUUID();
       const email = cleanStr(companyInfo.email, 200);
       const phone = cleanStr(companyInfo.phone, 60);
       const role = cleanStr(companyInfo.role, 160);
@@ -165,6 +166,18 @@ export default async function handler(req, res) {
           maturity_level, biggest_opportunity, pillar_breakdown, answers
         )
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14::jsonb)
+        ON CONFLICT (id) DO UPDATE SET
+          participant_name = EXCLUDED.participant_name,
+          company_name = EXCLUDED.company_name,
+          role = EXCLUDED.role,
+          industry = EXCLUDED.industry,
+          employee_range = EXCLUDED.employee_range,
+          total_points = EXCLUDED.total_points,
+          score_percent = EXCLUDED.score_percent,
+          maturity_level = EXCLUDED.maturity_level,
+          biggest_opportunity = EXCLUDED.biggest_opportunity,
+          pillar_breakdown = EXCLUDED.pillar_breakdown,
+          answers = EXCLUDED.answers
         `,
         [
           id,

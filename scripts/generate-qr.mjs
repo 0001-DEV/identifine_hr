@@ -6,7 +6,6 @@ import sharp from 'sharp';
 const DIRECT_URL = 'https://identifinehr-h5ix.vercel.app/';
 const DYNAMIC_URL = 'https://identifinehr-h5ix.vercel.app/go';
 const PHONE = '+234 903 000 1851';
-const EMAIL = 'hello@identifine.com';
 
 const publicDir = path.resolve('public');
 await fs.mkdir(publicDir, { recursive: true });
@@ -82,7 +81,7 @@ async function createBrandedQrCard(url, baseName) {
   const logoDataUri = `data:image/png;base64,${resizedLogoBuf.toString('base64')}`;
 
   const cardWidth = 1024;
-  const headerHeight = 290;
+  const headerHeight = 250;
   const accentHeight = 14;
   const qrSize = 936;
   const qrOffsetX = Math.round((cardWidth - qrSize) / 2);
@@ -90,19 +89,17 @@ async function createBrandedQrCard(url, baseName) {
   const cardHeight = qrOffsetY + qrSize + 44;
 
   const logoX = Math.round((cardWidth - logoMeta.width) / 2);
-  const logoY = 48;
-  const phoneY = logoY + logoMeta.height + 58;
-  const emailY = phoneY + 46;
+  const logoY = 54;
+  const phoneY = logoY + logoMeta.height + 68;
 
-  // Build self-contained branded SVG (contains embedded crisp logo + phone + email + vector QR)
+  // Build self-contained branded SVG (official logo + phone + vector QR)
   const scale = (qrSize / 43).toFixed(4);
   const brandedSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${cardHeight}" viewBox="0 0 ${cardWidth} ${cardHeight}">
   <rect width="${cardWidth}" height="${cardHeight}" fill="#FFFFFF"/>
   <rect width="${cardWidth}" height="${headerHeight}" fill="#111111"/>
   <rect y="${headerHeight}" width="${cardWidth}" height="${accentHeight}" fill="#F4CB46"/>
   <image href="${logoDataUri}" x="${logoX}" y="${logoY}" width="${logoMeta.width}" height="${logoMeta.height}"/>
-  <text x="512" y="${phoneY}" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="38" font-weight="600" fill="#FFFFFF">${PHONE}</text>
-  <text x="512" y="${emailY}" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="33" font-weight="400" fill="#F4CB46">${EMAIL}</text>
+  <text x="512" y="${phoneY}" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="40" font-weight="600" fill="#FFFFFF">${PHONE}</text>
   <g transform="translate(${qrOffsetX}, ${qrOffsetY}) scale(${scale})" shape-rendering="crispEdges">
     <path fill="#FFFFFF" d="M0 0h43v43H0z"/>
     <path stroke="#111111" d="${qrPath}"/>
@@ -115,7 +112,7 @@ async function createBrandedQrCard(url, baseName) {
     'utf8'
   );
 
-  // Render pixel-perfect PNG using sharp composite (guaranteed crisp text + logo + QR!)
+  // Render pixel-perfect PNG using sharp composite
   const qrPngBuf = await QRCode.toBuffer(url, {
     ...qrOpts,
     width: qrSize,
@@ -125,8 +122,7 @@ async function createBrandedQrCard(url, baseName) {
   <rect width="${cardWidth}" height="${cardHeight}" fill="#FFFFFF"/>
   <rect width="${cardWidth}" height="${headerHeight}" fill="#111111"/>
   <rect y="${headerHeight}" width="${cardWidth}" height="${accentHeight}" fill="#F4CB46"/>
-  <text x="512" y="${phoneY}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="600" fill="#FFFFFF">${PHONE}</text>
-  <text x="512" y="${emailY}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="33" font-weight="400" fill="#F4CB46">${EMAIL}</text>
+  <text x="512" y="${phoneY}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="600" fill="#FFFFFF">${PHONE}</text>
 </svg>`);
 
   await sharp(headerOverlaySvg)

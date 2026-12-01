@@ -49,15 +49,15 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [screen, questionIndex]);
 
-  // Silently persist completed assessment to backend database for Admin Dashboard
+  // Silently persist (or update if revised) completed assessment for Admin Dashboard
   const saveSubmissionToBackend = async (finalAnswers) => {
-    if (submissionId) return; // Avoid duplicate rows if user goes back from Results and clicks Next again
     try {
       const computed = calculateAssessmentResults(finalAnswers);
       const res = await fetch('/api/submissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          id: submissionId || undefined,
           companyInfo,
           answers: finalAnswers,
           results: computed,
@@ -65,7 +65,7 @@ export default function App() {
       });
       if (res.ok) {
         const data = await res.json();
-        if (data?.id) {
+        if (data?.id && !submissionId) {
           setSubmissionId(data.id);
         }
       }

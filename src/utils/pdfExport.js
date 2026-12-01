@@ -43,20 +43,16 @@ export async function downloadResultsPdf({ companyInfo, results }) {
   doc.setTextColor(190, 190, 190);
   doc.text(`Generated on ${dateStr}`, margin, 35);
 
-  // Right-aligned company contact details (Phone & Email)
+  // Right-aligned company contact details
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.text('+234 903 000 1851', pageWidth - margin, 17, { align: 'right' });
+  doc.setFontSize(10);
+  doc.text('+234 903 000 1851', pageWidth - margin, 20, { align: 'right' });
 
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(244, 203, 70);
-  doc.setFontSize(9.5);
-  doc.text('hello@identifine.com', pageWidth - margin, 24, { align: 'right' });
-
-  doc.setTextColor(190, 190, 190);
-  doc.setFontSize(8.5);
-  doc.text('identifinehr-h5ix.vercel.app', pageWidth - margin, 31, {
+  doc.setFontSize(9);
+  doc.text('identifinehr-h5ix.vercel.app', pageWidth - margin, 28, {
     align: 'right',
   });
 
