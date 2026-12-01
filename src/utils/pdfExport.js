@@ -17,35 +17,50 @@ export async function downloadResultsPdf({ companyInfo, results }) {
 
   // Top dark header banner
   doc.setFillColor(17, 17, 17);
-  doc.rect(0, 0, pageWidth, 40, 'F');
+  doc.rect(0, 0, pageWidth, 44, 'F');
 
   // Gold accent bar
   doc.setFillColor(244, 203, 70);
-  doc.rect(0, 40, pageWidth, 2.5, 'F');
+  doc.rect(0, 44, pageWidth, 2.5, 'F');
 
-  // Brand title
+  // Brand title & company contact on top
   doc.setTextColor(244, 203, 70);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
-  doc.text('identifine', margin, 19);
+  doc.text('Identifine', margin, 18);
 
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
-  doc.text('Identity Intelligence Challenge — Assessment Report', margin, 28);
+  doc.setFontSize(10.5);
+  doc.text('Identity Intelligence Challenge — Assessment Report', margin, 27);
 
   const dateStr = new Date().toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
-  doc.setFontSize(9.5);
+  doc.setFontSize(9);
   doc.setTextColor(190, 190, 190);
-  doc.text(`Generated on ${dateStr}`, pageWidth - margin, 28, {
+  doc.text(`Generated on ${dateStr}`, margin, 35);
+
+  // Right-aligned company contact details (Phone & Email)
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.text('+234 903 000 1851', pageWidth - margin, 17, { align: 'right' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(244, 203, 70);
+  doc.setFontSize(9.5);
+  doc.text('hello@identifine.com', pageWidth - margin, 24, { align: 'right' });
+
+  doc.setTextColor(190, 190, 190);
+  doc.setFontSize(8.5);
+  doc.text('identifinehr-h5ix.vercel.app', pageWidth - margin, 31, {
     align: 'right',
   });
 
-  y = 54;
+  y = 56;
 
   // Participant & Organisation Summary Box
   doc.setFillColor(255, 249, 230);
