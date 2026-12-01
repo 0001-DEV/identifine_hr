@@ -62,11 +62,13 @@ export async function downloadResultsPdf({ companyInfo, results }) {
 
   y = 56;
 
-  // Participant & Organisation Summary Box (shows Company Name, Phone, Email, Participant, Role, Industry, Size)
+  // Participant & Organisation Summary Box
+  const hasEmail = Boolean(companyInfo.email?.trim());
+  const summaryBoxHeight = hasEmail ? 36 : 30;
   doc.setFillColor(255, 249, 230);
   doc.setDrawColor(93, 78, 21);
   doc.setLineWidth(0.5);
-  doc.roundedRect(margin, y, contentWidth, 38, 3, 3, 'FD');
+  doc.roundedRect(margin, y, contentWidth, summaryBoxHeight, 3, 3, 'FD');
 
   doc.setTextColor(17, 17, 17);
   doc.setFont('helvetica', 'bold');
@@ -84,14 +86,15 @@ export async function downloadResultsPdf({ companyInfo, results }) {
   const rightX = margin + contentWidth / 2 + 2;
 
   doc.text(`Participant: ${companyInfo.participantName || 'N/A'}`, leftX, y + 17);
-  doc.text(`Email: ${companyInfo.email || 'N/A'}`, leftX, y + 24);
-  doc.text(`Phone: ${companyInfo.phone || 'N/A'}`, leftX, y + 31);
+  doc.text(`Role: ${companyInfo.role || 'N/A'}`, leftX, y + 23.5);
+  if (hasEmail) {
+    doc.text(`Email: ${companyInfo.email.trim()}`, leftX, y + 30);
+  }
 
-  doc.text(`Role: ${companyInfo.role || 'N/A'}`, rightX, y + 17);
-  doc.text(`Industry: ${companyInfo.industry || 'N/A'}`, rightX, y + 24);
-  doc.text(`Employees: ${companyInfo.employeeRange || 'N/A'}`, rightX, y + 31);
+  doc.text(`Industry: ${companyInfo.industry || 'N/A'}`, rightX, y + 17);
+  doc.text(`Employees: ${companyInfo.employeeRange || 'N/A'}`, rightX, y + 23.5);
 
-  y += 48;
+  y += summaryBoxHeight + 10;
 
   // Overall Score & Maturity Section
   doc.setTextColor(17, 17, 17);
