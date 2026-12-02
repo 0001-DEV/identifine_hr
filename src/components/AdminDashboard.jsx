@@ -613,17 +613,24 @@ export function AdminDashboard({ onOpenQr, onGoHome }) {
             />
           </div>
 
-          <select
-            value={levelFilter}
-            onChange={(e) => setLevelFilter(e.target.value)}
-            className="tactile-input sm:w-[210px] px-3.5 py-2.5 text-[16px] cursor-pointer"
-          >
-            <option value="ALL">All maturity levels</option>
-            <option value="Emerging">Emerging (0–39%)</option>
-            <option value="Developing">Developing (40–59%)</option>
-            <option value="Established">Established (60–79%)</option>
-            <option value="Advanced">Advanced (80–100%)</option>
-          </select>
+          <div className="relative sm:w-[230px] shrink-0">
+            <select
+              aria-label="Filter by maturity level"
+              value={levelFilter}
+              onChange={(e) => setLevelFilter(e.target.value)}
+              className="tactile-input w-full px-3.5 py-2.5 pr-10 text-[16px] cursor-pointer"
+            >
+              <option value="ALL">All maturity levels</option>
+              <option value="Emerging">Emerging (0–39%)</option>
+              <option value="Developing">Developing (40–59%)</option>
+              <option value="Established">Established (60–79%)</option>
+              <option value="Advanced">Advanced (80–100%)</option>
+            </select>
+            <ChevronDown
+              className="w-4 h-4 text-[#111111] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            />
+          </div>
 
           {filteredSubmissions.length > 0 && (
             <button
