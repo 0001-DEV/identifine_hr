@@ -59,8 +59,9 @@ export async function downloadResultsPdf({ companyInfo, results }) {
   y = 56;
 
   // Participant & Organisation Summary Box
+  const hasPhone = Boolean(companyInfo.phone?.trim());
   const hasEmail = Boolean(companyInfo.email?.trim());
-  const summaryBoxHeight = hasEmail ? 36 : 30;
+  const summaryBoxHeight = hasPhone || hasEmail ? 37 : 30;
   doc.setFillColor(255, 249, 230);
   doc.setDrawColor(93, 78, 21);
   doc.setLineWidth(0.5);
@@ -83,12 +84,15 @@ export async function downloadResultsPdf({ companyInfo, results }) {
 
   doc.text(`Participant: ${companyInfo.participantName || 'N/A'}`, leftX, y + 17);
   doc.text(`Role: ${companyInfo.role || 'N/A'}`, leftX, y + 23.5);
-  if (hasEmail) {
-    doc.text(`Email: ${companyInfo.email.trim()}`, leftX, y + 30);
+  if (hasPhone) {
+    doc.text(`Phone: ${companyInfo.phone.trim()}`, leftX, y + 30);
   }
 
   doc.text(`Industry: ${companyInfo.industry || 'N/A'}`, rightX, y + 17);
   doc.text(`Employees: ${companyInfo.employeeRange || 'N/A'}`, rightX, y + 23.5);
+  if (hasEmail) {
+    doc.text(`Email: ${companyInfo.email.trim()}`, rightX, y + 30);
+  }
 
   y += summaryBoxHeight + 10;
 

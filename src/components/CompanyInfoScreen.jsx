@@ -34,6 +34,12 @@ export function CompanyInfoScreen({
     if (!companyInfo.industry) {
       nextErrors.industry = 'Please select an industry.';
     }
+    const trimmedPhone = (companyInfo.phone || '').trim();
+    if (!trimmedPhone) {
+      nextErrors.phone = 'Please enter your phone number.';
+    } else if (trimmedPhone.replace(/\D/g, '').length < 7) {
+      nextErrors.phone = 'Please enter a valid phone number.';
+    }
     if (!companyInfo.employeeRange) {
       nextErrors.employeeRange = 'Please select number of employees.';
     }
@@ -181,6 +187,33 @@ export function CompanyInfoScreen({
             {errors.industry && (
               <p className="mt-1.5 text-[12px] font-medium text-[#C81E52]">
                 {errors.industry}
+              </p>
+            )}
+          </div>
+
+          {/* Phone number */}
+          <div>
+            <label
+              htmlFor="phone"
+              className="block text-[15px] font-bold text-[#111111] mb-2"
+            >
+              Phone number
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={companyInfo.phone}
+              onChange={(e) => handleFieldChange('phone', e.target.value)}
+              placeholder="e.g +234 903 000 1851"
+              className={`tactile-input px-3.5 sm:px-4 py-3 text-[16px] ${
+                errors.phone ? 'tactile-input-error' : ''
+              }`}
+            />
+            {errors.phone && (
+              <p className="mt-1.5 text-[12px] font-medium text-[#C81E52]">
+                {errors.phone}
               </p>
             )}
           </div>

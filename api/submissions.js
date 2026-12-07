@@ -169,6 +169,7 @@ export default async function handler(req, res) {
         ON CONFLICT (id) DO UPDATE SET
           participant_name = EXCLUDED.participant_name,
           company_name = EXCLUDED.company_name,
+          phone = EXCLUDED.phone,
           role = EXCLUDED.role,
           industry = EXCLUDED.industry,
           employee_range = EXCLUDED.employee_range,

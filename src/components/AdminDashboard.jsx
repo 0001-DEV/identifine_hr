@@ -97,6 +97,7 @@ function exportSubmissionsCsv(submissions) {
     'Participant Name',
     'Professional Role',
     'Industry',
+    'Phone Number',
     'Number of Employees',
     'Consultation Email',
     'Total Points (out of 30)',
@@ -129,6 +130,7 @@ function exportSubmissionsCsv(submissions) {
       sub.participant_name,
       sub.role,
       sub.industry,
+      sub.phone || '',
       sub.employee_range,
       sub.email || '',
       computed.totalPoints,
@@ -326,6 +328,7 @@ export function AdminDashboard({ onOpenQr, onGoHome }) {
         formatRefId(sub.id),
         sub.company_name,
         sub.participant_name,
+        sub.phone,
         sub.email,
         sub.industry,
         sub.role,
@@ -711,6 +714,14 @@ export function AdminDashboard({ onOpenQr, onGoHome }) {
                             {results.biggestOpportunity.opportunityTitle}
                           </strong>
                         </span>
+                        {sub.phone && (
+                          <span>
+                            Phone:{' '}
+                            <strong className="text-[#111111]">
+                              {sub.phone}
+                            </strong>
+                          </span>
+                        )}
                         {sub.email && (
                           <span>
                             Consultation Email:{' '}
@@ -805,6 +816,14 @@ export function AdminDashboard({ onOpenQr, onGoHome }) {
                               </dt>
                               <dd className="font-medium text-[#111111]">
                                 {sub.industry || '—'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-[11px] text-[#777777]">
+                                Phone Number
+                              </dt>
+                              <dd className="font-medium text-[#111111]">
+                                {sub.phone || 'Not provided'}
                               </dd>
                             </div>
                             <div>
@@ -914,7 +933,15 @@ export function AdminDashboard({ onOpenQr, onGoHome }) {
                             <MessageSquareText className="w-4 h-4" />
                             <span>4. Consultation Request Details</span>
                           </h3>
-                          {sub.email && (
+                          {sub.phone && (
+                          <span>
+                            Phone:{' '}
+                            <strong className="text-[#111111]">
+                              {sub.phone}
+                            </strong>
+                          </span>
+                        )}
+                        {sub.email && (
                             <p className="text-[12.5px] text-[#145423] mb-1.5">
                               <strong>Reply Email:</strong> {sub.email}
                             </p>
